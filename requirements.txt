@@ -1,0 +1,36 @@
+# Ingestion
+requests==2.32.3
+beautifulsoup4==4.12.3
+playwright==1.44.0
+markdownify==0.13.1
+
+# Chunking & Embeddings
+langchain==0.2.6
+langchain-community==0.2.6
+langchain-experimental>=0.0.60
+sentence-transformers==3.0.1
+
+# Vector Store
+# chromadb 0.5.3 requires chroma-hnswlib==0.7.3 which has no pre-built wheel for
+# Python 3.12 on Windows; >=0.5.5 resolves to 1.x which ships binary wheels.
+chromadb>=0.5.5
+
+# LLM
+# Groq provides fast inference for open-source models (Llama 3, Mixtral).
+# Free tier: 14,400 req/day, 6,000 tokens/min — far more generous than Gemini free tier.
+groq>=0.9.0
+
+# API
+fastapi==0.111.0
+uvicorn==0.30.1
+pydantic==2.7.4
+
+# Scheduler
+apscheduler==3.10.4
+
+# Utilities
+python-dotenv==1.0.1
+pyyaml==6.0.1
+
+# Tests
+pytest==8.2.2

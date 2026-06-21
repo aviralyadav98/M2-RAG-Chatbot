@@ -1,0 +1,31 @@
+# Environment — never commit secrets
+.env
+
+# Virtual environment
+.venv/
+
+# Generated data — ChromaDB index, raw HTML, parsed JSON
+data/
+
+# Stitch design export (binary zip + extracted assets)
+stitch_hdfc_mf_faq_assistant.zip
+stitch_hdfc_mf_faq_assistant/
+
+# Logs
+uvicorn.log
+uvicorn.err
+*.log
+
+# Test / build artifacts
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HDFC MF FAQ Assistant</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "background":                "#f9f9ff",
+            "primary":                   "#9e001f",
+            "primary-container":         "#c8102e",
+            "on-primary":                "#ffffff",
+            "secondary":                 "#4b41e1",
+            "secondary-container":       "#645efb",
+            "on-secondary":              "#ffffff",
+            "on-surface":                "#151c27",
+            "on-surface-variant":        "#5c403f",
+            "surface":                   "#f9f9ff",
+            "surface-container-lowest":  "#ffffff",
+            "surface-container-low":     "#f0f3ff",
+            "surface-container":         "#e7eefe",
+            "surface-container-high":    "#e2e8f8",
+            "surface-container-highest": "#dce2f3",
+            "outline":                   "#906f6e",
+            "outline-variant":           "#e5bdbb",
+            "error":                     "#ba1a1a",
+            "error-container":           "#ffdad6",
+            "on-error":                  "#ffffff",
+            "on-background":             "#151c27",
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg:      "0.5rem",
+            xl:      "0.75rem",
+            full:    "9999px",
+          },
+          fontFamily: {
+            sans: ["Inter", "-apple-system", "sans-serif"],
+          },
+          fontSize: {
+            "label-xs":          ["11.5px", { lineHeight: "14px",   fontWeight: "500" }],
+            "body-base":         ["14px",   { lineHeight: "22.4px", fontWeight: "400" }],
+            "body-sm":           ["13px",   { lineHeight: "20px",   fontWeight: "400" }],
+            "label-md":          ["12px",   { lineHeight: "16px",   letterSpacing: "0.02em", fontWeight: "500" }],
+            "headline-md":       ["18px",   { lineHeight: "28px",   letterSpacing: "-0.01em", fontWeight: "600" }],
+            "headline-lg":       ["24px",   { lineHeight: "32px",   letterSpacing: "-0.01em", fontWeight: "600" }],
+            "headline-lg-mobile":["20px",   { lineHeight: "28px",   fontWeight: "600" }],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    /* Typing animation */
+    .typing-dot { animation: bounce 1.4s infinite ease-in-out both; }
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40%            { transform: scale(1); }
+    }
+    /* Custom thin scrollbar for chat area */
+    .chat-scroll::-webkit-scrollbar { width: 4px; }
+    .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: #e2e4ed; border-radius: 10px; }
+    /* Hide scrollbar for filter bars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Material Symbols base */
+    .material-symbols-outlined { font-variation-settings: "FILL" 0, "wght" 400; }
+  </style>
+</head>
+
+<body class="bg-background font-sans text-on-surface overflow-hidden flex flex-col h-screen">
+
+  <!-- ── 1. HEADER ─────────────────────────────────────── -->
+  <header class="h-[58px] bg-[#c8102e] flex items-center justify-between px-4 shadow-[0_2px_10px_rgba(0,0,0,0.2)] shrink-0 z-50">
+    <div class="flex items-center gap-3">
+      <!-- Brand mark -->
+      <div class="w-9 h-9 bg-white rounded flex items-center justify-center shadow-sm shrink-0">
+        <span class="text-[#c8102e] font-extrabold text-sm leading-none">MF</span>
+      </div>
+      <div>
+        <h1 class="text-white font-bold text-base leading-tight">HDFC MF FAQ Assistant</h1>
+        <p class="text-white/80 text-[0.72rem] mt-0.5 hidden sm:block">Facts-only · 5 HDFC schemes on Groww</p>
+      </div>
+    </div>
+    <!-- Disclaimer pill -->
+    <div class="bg-white/15 border border-white/25 rounded-full px-3 py-1 hidden sm:flex items-center gap-1.5">
+      <span class="material-symbols-outlined text-white text-[14px]">warning</span>
+      <span class="text-white text-[0.72rem] font-medium tracking-tight">No investment advice</span>
+    </div>
+  </header>
+
+  <!-- ── 2. SCHEME FILTER BAR ───────────────────────────── -->
+  <nav class="h-[46px] bg-white border-b border-[#e2e4ed] flex items-center px-4 gap-4 overflow-x-auto no-scrollbar shrink-0">
+    <span class="text-[#6b7280] font-bold text-[10px] tracking-widest uppercase shrink-0">FILTER:</span>
+    <div class="flex items-center gap-2">
+      <!-- Each chip starts in inactive state; JS activates "All" on load -->
+      <button class="scheme-chip" data-slug="" data-name="" onclick="selectScheme(this)">All schemes</button>
+      <button class="scheme-chip" data-slug="hdfc-mid-cap-fund-direct-growth"
+              data-name="HDFC Mid Cap Fund Direct Growth" onclick="selectScheme(this)">Mid Cap</button>
+      <button class="scheme-chip" data-slug="hdfc-large-cap-fund-direct-growth"
+              data-name="HDFC Large Cap Fund Direct Growth" onclick="selectScheme(this)">Large Cap</button>
+      <button class="scheme-chip" data-slug="hdfc-small-cap-fund-direct-growth"
+              data-name="HDFC Small Cap Fund Direct Growth" onclick="selectScheme(this)">Small Cap</button>
+      <button class="scheme-chip" data-slug="hdfc-gold-etf-fund-of-fund-direct-plan-growth"
+              data-name="HDFC Gold ETF Fund of Fund Direct Plan Growth" onclick="selectScheme(this)">Gold ETF FoF</button>
+      <button class="scheme-chip" data-slug="hdfc-defence-fund-direct-growth"
+              data-name="HDFC Defence Fund Direct Growth" onclick="selectScheme(this)">Defence</button>
+    </div>
+  </nav>
+
+  <!-- ── 3. CHAT SCROLL AREA ───────────────────────────── -->
+  <main class="flex-1 overflow-y-auto bg-[#f4f5f9] px-4 py-5 space-y-5 chat-scroll" id="chatScroll">
+
+    <!-- Welcome message -->
+    <div class="flex gap-2 items-end max-w-2xl">
+      <div class="w-[30px] h-[30px] rounded-full bg-[#c8102e] flex items-center justify-center shrink-0 mb-0.5">
+        <span class="text-white text-[10px] font-bold">MF</span>
+      </div>
+      <div class="bg-white border border-[#e2e4ed] px-4 py-3 rounded-[14px] rounded-bl-[4px] shadow-sm">
+        <p class="text-on-surface text-body-base leading-relaxed">
+          Welcome! I answer <strong>factual questions</strong> about five HDFC schemes on Groww —
+          expense ratios, exit loads, fund managers, minimum SIP amounts, benchmarks, and tax treatment.
+        </p>
+        <p class="text-on-surface text-body-base leading-relaxed mt-2">
+          Use the <strong>scheme chips</strong> above to narrow your question to a specific fund.
+          I do <em>not</em> provide investment advice, return projections, or fund comparisons.
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── 4. FOOTER: QUICK CHIPS + INPUT ────────────────── -->
+  <footer class="bg-white border-t border-[#e2e4ed] px-4 py-3 space-y-3 shrink-0">
+
+    <!-- Quick question chips -->
+    <div class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-0.5">
+      <span class="text-[#6b7280] font-bold text-[10px] tracking-widest uppercase shrink-0">TRY ASKING:</span>
+      <div class="flex items-center gap-2">
+        <button onclick="prefillAndSend('What is the expense ratio of HDFC Mid Cap Fund Direct Growth?')"
+          class="px-3 py-1.5 text-[12px] font-medium text-[#4f46e5] bg-[#eef0ff] border border-[#c7caff] rounded-full whitespace-nowrap hover:bg-[#e4e7ff] transition-colors">
+          Expense ratio — Mid Cap?
+        </button>
+        <button onclick="prefillAndSend('What is the exit load on HDFC Defence Fund Direct Growth?')"
+          class="px-3 py-1.5 text-[12px] font-medium text-[#4f46e5] bg-[#eef0ff] border border-[#c7caff] rounded-full whitespace-nowrap hover:bg-[#e4e7ff] transition-colors">
+          Exit load — Defence Fund?
+        </button>
+        <button onclick="prefillAndSend('Who manages HDFC Gold ETF Fund of Fund Direct Plan Growth?')"
+          class="px-3 py-1.5 text-[12px] font-medium text-[#4f46e5] bg-[#eef0ff] border border-[#c7caff] rounded-full whitespace-nowrap hover:bg-[#e4e7ff] transition-colors">
+          Fund manager — Gold ETF FoF?
+        </button>
+        <button onclick="prefillAndSend('What is the minimum SIP amount for HDFC Large Cap Fund Direct Growth?')"
+          class="px-3 py-1.5 text-[12px] font-medium text-[#4f46e5] bg-[#eef0ff] border border-[#c7caff] rounded-full whitespace-nowrap hover:bg-[#e4e7ff] transition-colors">
+          Min SIP — Large Cap?
+        </button>
+        <button onclick="prefillAndSend('What is the tax treatment on HDFC Small Cap Fund redemption?')"
+          class="px-3 py-1.5 text-[12px] font-medium text-[#4f46e5] bg-[#eef0ff] border border-[#c7caff] rounded-full whitespace-nowrap hover:bg-[#e4e7ff] transition-colors">
+          Tax — Small Cap?
+        </button>
+      </div>
+    </div>
+
+    <!-- Input area -->
+    <div class="max-w-[800px] mx-auto w-full space-y-2">
+
+      <!-- Active scheme hint (hidden by default) -->
+      <div class="scheme-hint hidden items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#c8102e] shrink-0"></span>
+        <span class="text-[#c8102e] text-[0.76rem] font-medium scheme-hint-text"></span>
+      </div>
+
+      <!-- Input card (sharp corners per Stitch design system) -->
+      <div id="inputCard"
+        class="bg-white border-[1.5px] border-[#e2e4ed] rounded p-2 shadow-sm transition-all">
+        <textarea id="userInput"
+          class="w-full bg-transparent border-none focus:ring-0 text-body-base resize-none min-h-[48px] max-h-[120px] placeholder-[#6b7280] overflow-y-auto outline-none"
+          placeholder="Ask a factual question about HDFC schemes…"
+          maxlength="500"
+          oninput="onInput()"
+          onkeydown="onKeyDown(event)"
+          onfocus="onFocus()"
+          onblur="onBlur()"
+        ></textarea>
+        <div class="flex items-center justify-between mt-2 pt-2 border-t border-[#e2e4ed]">
+          <div class="flex items-center gap-3">
+            <span class="text-[11px] text-[#6b7280] font-medium" id="charCount">0 / 500</span>
+            <div class="hidden md:flex items-center gap-1.5">
+              <span class="bg-[#f4f5f9] text-[10px] px-1.5 py-0.5 rounded border border-[#e2e4ed] text-[#6b7280] font-mono">↵</span>
+              <span class="text-[10px] text-[#6b7280]">to send</span>
+              <span class="text-[10px] text-[#6b7280] mx-1">·</span>
+              <span class="bg-[#f4f5f9] text-[10px] px-1.5 py-0.5 rounded border border-[#e2e4ed] text-[#6b7280] font-mono">Shift+↵</span>
+              <span class="text-[10px] text-[#6b7280]">newline</span>
+            </div>
+          </div>
+          <button id="sendBtn"
+            class="bg-[#c8102e] hover:bg-[#a10d25] disabled:bg-[#d1d5db] disabled:cursor-not-allowed text-white px-5 py-1.5 rounded flex items-center gap-2 transition-all group"
+            onclick="sendMessage()" disabled>
+            <span class="text-[13px] font-bold tracking-wide">SEND</span>
+            <span class="material-symbols-outlined text-[18px] group-hover:translate-x-0.5 transition-transform">send</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <script>
+    /* ── CSS class constants for scheme chips ─────────── */
+    const CHIP_OFF = [
+      "px-3","py-1.5","text-[12px]","font-medium","text-[#6b7280]",
+      "border","border-transparent","bg-transparent","rounded-full",
+      "hover:border-[#e2e4ed]","transition-all","whitespace-nowrap",
+    ];
+    const CHIP_ON = [
+      "px-3","py-1.5","text-[12px]","font-bold","text-[#c8102e]",
+      "bg-[#fff0f2]","border","border-[#c8102e]","rounded-full",
+      "flex","items-center","gap-1.5","transition-all","whitespace-nowrap",
+    ];
+
+    /* ── State ────────────────────────────────────────── */
+    let activeSlug       = "";
+    let activeSchemeName = "";
+    const API_URL        = "/api/chat";
+
+    /* ── Init: set "All schemes" chip active ─────────── */
+    document.addEventListener("DOMContentLoaded", () => {
+      const all = document.querySelector(".scheme-chip[data-slug='']");
+      all.className = "scheme-chip " + CHIP_ON.join(" ");
+      document.getElementById("userInput").focus();
+    });
+
+    /* ── Scheme filter ──────────────────────────────── */
+    function selectScheme(btn) {
+      // Reset all chips
+      document.querySelectorAll(".scheme-chip").forEach(c => {
+        // Remove active dot if present
+        c.querySelectorAll(".chip-dot").forEach(d => d.remove());
+        c.className = "scheme-chip " + CHIP_OFF.join(" ");
+      });
+
+      // Activate clicked chip
+      btn.className = "scheme-chip " + CHIP_ON.join(" ");
+      // Prepend colored dot for active chip
+      const dot = document.createElement("span");
+      dot.className = "chip-dot w-1.5 h-1.5 rounded-full bg-[#c8102e] shrink-0";
+      btn.insertBefore(dot, btn.firstChild);
+
+      activeSlug       = btn.dataset.slug;
+      activeSchemeName = btn.dataset.name;
+
+      const hintRow  = document.querySelector(".scheme-hint");
+      const hintText = document.querySelector(".scheme-hint-text");
+      const ta       = document.getElementById("userInput");
+
+      if (activeSlug) {
+        hintText.textContent = "Filtering for: " + activeSchemeName;
+        hintRow.classList.remove("hidden");
+        hintRow.classList.add("flex");
+        ta.placeholder = "Ask about " + btn.textContent.trim() + "…";
+      } else {
+        hintRow.classList.add("hidden");
+        hintRow.classList.remove("flex");
+        ta.placeholder = "Ask a factual question about HDFC schemes…";
+      }
+      ta.focus();
+    }
+
+    /* ── Input card focus ring ───────────────────────── */
+    function onFocus() {
+      document.getElementById("inputCard").style.borderColor = "#4f46e5";
+      document.getElementById("inputCard").style.boxShadow  = "0 0 0 3px rgba(79,70,229,0.1)";
+    }
+    function onBlur() {
+      document.getElementById("inputCard").style.borderColor = "#e2e4ed";
+      document.getElementById("inputCard").style.boxShadow  = "";
+    }
+
+    /* ── Textarea input handling ─────────────────────── */
+    function onInput() {
+      const ta  = document.getElementById("userInput");
+      const cnt = document.getElementById("charCount");
+      const len = ta.value.length;
+      cnt.textContent = len + " / 500";
+      cnt.className   = len > 450
+        ? "text-[11px] font-bold text-[#e85d00]"
+        : "text-[11px] font-medium text-[#6b7280]";
+      document.getElementById("sendBtn").disabled = !ta.value.trim();
+      // Auto-grow
+      ta.style.height = "auto";
+      ta.style.height = Math.min(ta.scrollHeight, 120) + "px";
+    }
+
+    function onKeyDown(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        if (!document.getElementById("sendBtn").disabled) sendMessage();
+      }
+    }
+
+    /* Quick chips — auto-fill and immediately send */
+    function prefillAndSend(question) {
+      const ta = document.getElementById("userInput");
+      ta.value = question;
+      onInput();
+      sendMessage();
+    }
+
+    /* ── DOM message helpers ─────────────────────────── */
+    function scrollDown() {
+      const s = document.getElementById("chatScroll");
+      s.scrollTop = s.scrollHeight;
+    }
+
+    /* User bubble — right-aligned, indigo */
+    function appendUser(text) {
+      const row = document.createElement("div");
+      row.className = "flex flex-row-reverse gap-2 items-end max-w-2xl ml-auto";
+      row.innerHTML = `
+        <div class="w-[30px] h-[30px] rounded-full bg-[#4f46e5] flex items-center justify-center shrink-0 mb-0.5">
+          <span class="text-white text-[10px] font-bold">U</span>
+        </div>
+        <div class="bg-[#4f46e5] px-4 py-3 rounded-[14px] rounded-br-[4px] shadow-sm">
+          <p class="text-white text-body-base leading-relaxed">${esc(text)}</p>
+        </div>`;
+      document.getElementById("chatScroll").appendChild(row);
+      scrollDown();
+    }
+
+    /* Bot bubble — left-aligned, white / amber / error */
+    function appendBot(data) {
+      const isRefusal = data.is_refusal;
+      const row       = document.createElement("div");
+      row.className   = "flex gap-2 items-end max-w-2xl";
+
+      const bubbleCls = isRefusal
+        ? "bg-[#fff8e1] border border-[#ffc107]"
+        : "bg-white border border-[#e2e4ed]";
+
+      let inner = "";
+
+      /* Refusal badge */
+      if (isRefusal) {
+        inner += `
+          <span class="inline-block bg-[#fff8e1] border border-[#ffc107] text-[#856404]
+                       text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider mb-2">
+            ⚠ Out of scope
+          </span><br>`;
+      }
+
+      /* Answer text */
+      inner += `<p class="text-on-surface text-body-base leading-relaxed">${esc(data.answer)}</p>`;
+
+      /* Source card — factual answers */
+      if (data.citation_url && !isRefusal) {
+        inner += `
+          <div class="mt-3 bg-white border border-[#e2e4ed] border-l-4 border-l-[#c8102e]
+                      px-3 py-2 rounded flex items-center justify-between gap-4">
+            <a href="${esc(data.citation_url)}" target="_blank" rel="noopener noreferrer"
+               class="text-[12px] font-bold text-[#c8102e] flex items-center gap-1.5 hover:underline">
+              <span class="material-symbols-outlined text-[16px]">description</span>
+              View scheme page on Groww ↗
+            </a>
+            ${data.last_updated
+              ? `<span class="text-[10px] text-[#6b7280] shrink-0">Data fetched: ${esc(data.last_updated)}</span>`
+              : ""}
+          </div>`;
+      }
+
+      /* Source card — refusal answers (AMFI link) */
+      if (isRefusal && data.citation_url) {
+        inner += `
+          <div class="mt-3 bg-white border border-[#e2e4ed] border-l-4 border-l-[#ffc107]
+                      px-3 py-2 rounded flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px] text-[#4f46e5]">link</span>
+            <a href="${esc(data.citation_url)}" target="_blank" rel="noopener noreferrer"
+               class="text-[12px] font-bold text-[#4f46e5] hover:underline">
+              AMFI Investor Education ↗
+            </a>
+          </div>`;
+      }
+
+      row.innerHTML = `
+        <div class="w-[30px] h-[30px] rounded-full bg-[#c8102e] flex items-center justify-center shrink-0 mb-0.5">
+          <span class="text-white text-[10px] font-bold">MF</span>
+        </div>
+        <div class="${bubbleCls} px-4 py-3 rounded-[14px] rounded-bl-[4px] shadow-sm">${inner}</div>`;
+      document.getElementById("chatScroll").appendChild(row);
+      scrollDown();
+    }
+
+    /* Service error bubble */
+    function appendError(msg) {
+      const row = document.createElement("div");
+      row.className = "flex gap-2 items-end max-w-2xl";
+      row.innerHTML = `
+        <div class="w-[30px] h-[30px] rounded-full bg-[#c8102e] flex items-center justify-center shrink-0 mb-0.5">
+          <span class="text-white text-[10px] font-bold">MF</span>
+        </div>
+        <div class="bg-[#fef2f2] border border-[#fca5a5] px-4 py-3 rounded-[14px] rounded-bl-[4px] shadow-sm">
+          <span class="inline-block bg-[#fef2f2] border border-[#fca5a5] text-[#dc2626]
+                       text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider mb-2">
+            Service Error
+          </span><br>
+          <p class="text-on-surface text-body-base leading-relaxed">${esc(msg)}</p>
+        </div>`;
+      document.getElementById("chatScroll").appendChild(row);
+      scrollDown();
+    }
+
+    /* Typing indicator */
+    function showTyping() {
+      const row = document.createElement("div");
+      row.className = "flex gap-2 items-end max-w-2xl";
+      row.id = "typingRow";
+      row.innerHTML = `
+        <div class="w-[30px] h-[30px] rounded-full bg-[#c8102e] flex items-center justify-center shrink-0 mb-0.5">
+          <span class="text-white text-[10px] font-bold">MF</span>
+        </div>
+        <div class="bg-white border border-[#e2e4ed] px-4 py-3.5 rounded-[14px] rounded-bl-[4px] shadow-sm flex items-center gap-1">
+          <div class="typing-dot w-2 h-2 bg-[#6b7280] rounded-full"></div>
+          <div class="typing-dot w-2 h-2 bg-[#6b7280] rounded-full"></div>
+          <div class="typing-dot w-2 h-2 bg-[#6b7280] rounded-full"></div>
+        </div>`;
+      document.getElementById("chatScroll").appendChild(row);
+      scrollDown();
+    }
+    function removeTyping() { document.getElementById("typingRow")?.remove(); }
+
+    /* ── Send ─────────────────────────────────────────── */
+    async function sendMessage() {
+      const ta  = document.getElementById("userInput");
+      const btn = document.getElementById("sendBtn");
+      const raw = ta.value.trim();
+      if (!raw) return;
+
+      /* Auto-append scheme name if filter is active and query lacks it */
+      let query = raw;
+      if (activeSchemeName) {
+        const firstWord = activeSchemeName
+          .replace("HDFC ", "").toLowerCase().split(" ")[0];
+        const mentionsScheme =
+          raw.toLowerCase().includes("hdfc") ||
+          raw.toLowerCase().includes(firstWord);
+        if (!mentionsScheme) query = raw + " (" + activeSchemeName + ")";
+      }
+
+      appendUser(raw);
+      ta.value = ""; ta.style.height = "auto"; onInput();
+      btn.disabled = true;
+      showTyping();
+
+      try {
+        const res = await fetch(API_URL, {
+          method:  "POST",
+          headers: { "Content-Type": "application/json" },
+          body:    JSON.stringify({ message: query }),
+        });
+        removeTyping();
+
+        if (res.ok) {
+          appendBot(await res.json());
+        } else if (res.status === 503) {
+          appendError(
+            "The AI service is temporarily rate-limited (quota exceeded). " +
+            "Please wait a moment and try again."
+          );
+        } else if (res.status === 422) {
+          appendError("Your message was too short or too long (max 500 characters).");
+        } else {
+          const err = await res.json().catch(() => ({}));
+          appendError(err.detail || "An unexpected error occurred. Please try again.");
+        }
+      } catch {
+        removeTyping();
+        appendError(
+          "Could not reach the server. Please check your connection and try again."
+        );
+      } finally {
+        btn.disabled = !ta.value.trim();
+        ta.focus();
+      }
+    }
+
+    /* ── XSS-safe HTML escape ─────────────────────────── */
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+schemes:
+  - slug: hdfc-mid-cap-fund-direct-growth
+    scheme_name: "HDFC Mid Cap Fund Direct Growth"
+    category: "Equity — Mid Cap"
+    source_url: "https://groww.in/mutual-funds/hdfc-mid-cap-fund-direct-growth"
+    aliases: ["mid cap", "midcap", "hdfc mid cap"]
+
+  - slug: hdfc-large-cap-fund-direct-growth
+    scheme_name: "HDFC Large Cap Fund Direct Growth"
+    category: "Equity — Large Cap"
+    source_url: "https://groww.in/mutual-funds/hdfc-large-cap-fund-direct-growth"
+    aliases: ["large cap", "largecap", "hdfc large cap"]
+
+  - slug: hdfc-small-cap-fund-direct-growth
+    scheme_name: "HDFC Small Cap Fund Direct Growth"
+    category: "Equity — Small Cap"
+    source_url: "https://groww.in/mutual-funds/hdfc-small-cap-fund-direct-growth"
+    aliases: ["small cap", "smallcap", "hdfc small cap"]
+
+  - slug: hdfc-gold-etf-fund-of-fund-direct-plan-growth
+    scheme_name: "HDFC Gold ETF Fund of Fund Direct Plan Growth"
+    category: "Other — Gold ETF FoF"
+    source_url: "https://groww.in/mutual-funds/hdfc-gold-etf-fund-of-fund-direct-plan-growth"
+    aliases: ["gold etf", "gold fund", "hdfc gold"]
+
+  - slug: hdfc-defence-fund-direct-growth
+    scheme_name: "HDFC Defence Fund Direct Growth"
+    category: "Equity — Sectoral / Thematic"
+    source_url: "https://groww.in/mutual-funds/hdfc-defence-fund-direct-growth"
+    aliases: ["defence fund", "defense fund", "hdfc defence"]
+
+refusal_links:
+  amfi: "https://www.amfiindia.com/investor/knowledge-center-info?faqs"
+  sebi: "https://investor.sebi.gov.in"
+
+chunking:
+  chunk_size: 400
+  chunk_overlap: 40
+
+retrieval:
+  top_k: 5
+  min_similarity: 0.35
+
+llm:
+  max_tokens: 200
+  temperature: 0.0
